@@ -15,3 +15,9 @@ SSL_CERT_FILE=/etc/ssl/cert.pem python3 sync.py && python3 build.py   # yerelde 
 
 ## Yayın
 Cloudflare Pages (Git bağlı): derleme komutu `./build_site.sh`, çıktı klasörü `public`. Alan adı: `katalog.onurtour.com` (CNAME -> Pages adresi).
+
+## Notlar
+- GitHub cron'u gecikebilir (pratikte ~10:00 TR); acil yenileme: `gh workflow run "Katalog verisini güncelle" --repo prextour/onur-katalog`.
+- Katalog alt alan adı DNS tarifi (Acentigo DNS'i yönetiyor): `katalog` CNAME -> `<pages-projesi>.pages.dev`, proxy KAPALI; önce Pages'te özel alan adını ekle, kaydı Acentigo'ya ilet, sonra `curl -sI https://katalog.onurtour.com`.
+- WhatsApp: app.js `CFG.wa` ve brosur/make_brosur.py `WA` (şu an 905366236687; eski onurtour.com sitesi 905306796687 gösteriyor, doğrulanmalı).
+- Renkler/yazı tipi onurtour.com temasından: #1d4a94, #db1f26, Poppins.

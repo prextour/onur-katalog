@@ -24,11 +24,8 @@ html{scroll-behavior:smooth;}
 body{font-family:var(--sans);font-weight:300;background:var(--bg);color:var(--m);overflow-x:hidden;}
 img{max-width:100%;box-sizing:border-box;}
 
-.prex-word{white-space:nowrap;display:inline-flex;align-items:center;gap:0.03em;}
-.prex-e{display:inline-block;width:.62em;height:.74em;vertical-align:middle;transform:translateY(-0.02em);background:
-  linear-gradient(currentColor,currentColor) 0 0/100% 1.8px no-repeat,
-  linear-gradient(currentColor,currentColor) 0 50%/100% 1.8px no-repeat,
-  linear-gradient(currentColor,currentColor) 0 100%/100% 1.8px no-repeat;}
+
+
 .enfix{text-transform:none !important;}
 
 /* WA */
@@ -699,6 +696,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--a2);outline-offset:
 .kf{color:#fff}
 .kf small{color:rgba(255,255,255,.72);font-size:12px}
 .etk.l{color:#a9c1f2}
+/* Referans logoları (Prex ile aynı): ızgara */
+.reflogos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:32px}
+.reflogos img{width:100%;height:auto;display:block;background:#fff;border-radius:4px;box-shadow:0 4px 20px rgba(0,0,0,.05)}
+@media(max-width:700px){.reflogos{grid-template-columns:repeat(2,1fr);gap:10px}}
 </style>
 </head>
 <body>
@@ -1082,7 +1083,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--a2);outline-offset:
 <div class="etk c">Referanslarımız</div>
 <h2 class="mn tc">Bize güvenen <em>markalar</em></h2>
 </div>
-<img alt="Onur Tour Referanslar" class="ref-img rev" loading="lazy" decoding="async" src="img/21.webp" style="width:100%;height:auto;display:block;object-fit:contain;object-position:center center;"/>
+<div class="reflogos rev"><img loading="lazy" decoding="async" alt="SASA logosu" src="ref/r01.webp"><img loading="lazy" decoding="async" alt="SEKA logosu" src="ref/r02.webp"><img loading="lazy" decoding="async" alt="mutlu aku" src="ref/r03.webp"><img loading="lazy" decoding="async" alt="Lila Kağıt logosu" src="ref/r04.webp"><img loading="lazy" decoding="async" alt="shell" src="ref/r05.webp"><img loading="lazy" decoding="async" alt="ankara universitesi" src="ref/r06.webp"><img loading="lazy" decoding="async" alt="ciweld" src="ref/r07.webp"><img loading="lazy" decoding="async" alt="west istanbul marina" src="ref/r08.webp"><img loading="lazy" decoding="async" alt="gazi üniversitesi" src="ref/r09.webp"><img loading="lazy" decoding="async" alt="süpertekstil" src="ref/r10.webp"><img loading="lazy" decoding="async" alt="özbarış garaj" src="ref/r11.webp"><img loading="lazy" decoding="async" alt="ziyaoglu sirketler grubu" src="ref/r12.webp"><img loading="lazy" decoding="async" alt="n41yachts" src="ref/r13.webp"><img loading="lazy" decoding="async" alt="fırat universitesi" src="ref/r14.webp"><img loading="lazy" decoding="async" alt="dicle universitesi" src="ref/r15.webp"><img loading="lazy" decoding="async" alt="marmara lastik" src="ref/r16.webp"></div>
 </div>
 </div>
 <div class="s1"></div>

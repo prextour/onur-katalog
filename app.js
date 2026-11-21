@@ -279,7 +279,7 @@ const favMsg = (items) => `Merhaba, şu turlar hakkında teklif almak istiyorum:
 function printOffer() {
   const items = [...fav].map(id => BY[id]).filter(Boolean);
   const nm = agent?.name || 'Onur Tour';
-  $('#printSheet').innerHTML = `<div class="ps-head">${agent?.logo ? `<img src="${agent.logo}" alt="">` : `<img src="logo-onurtour.png" alt="Onur Tour" style="height:44px">`}<div style="text-align:right;font-size:12px">Tur teklifi<br>${new Date().toLocaleDateString('tr-TR')}</div></div>` +
+  $('#printSheet').innerHTML = `<div class="ps-head">${agent?.logo ? `<img src="${agent.logo}" alt="">` : `<img src="logo-onurtour.svg" alt="Onur Tour" style="height:44px">`}<div style="text-align:right;font-size:12px">Tur teklifi<br>${new Date().toLocaleDateString('tr-TR')}</div></div>` +
     items.map(t => `<div class="ps-item"><img src="${esc(t.img)}" alt=""><div><h2>${esc(t.title)}</h2><p>${esc(t.from)} çıkışlı · ${t.nights} gece / ${t.days} gün · ${esc(t.hotel)}</p><p>Kalkışlar: ${t.dates.slice(0, 8).map(d => fdate(d.s, 1)).join(', ')}${t.dates.length > 8 ? '…' : ''}</p></div><b>${fmoney(t.price)} €</b></div>`).join('') +
     `<p class="ps-foot">Fiyatlar kişi başı, çift kişilik odada başlangıç fiyatıdır; kalkış tarihine göre değişebilir. Teklif bilgilendirme amaçlıdır.</p>`;
   setTimeout(() => window.print(), 250);

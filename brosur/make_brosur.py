@@ -124,6 +124,17 @@ if not SHOW_BLOG:
     a, b = s.index("<!-- BLOG -->"), s.index("<!-- REFERANSLAR -->")
     s = s[:a] + s[b:]
 
+# 9a) Prex'ten kalan kullanılmayan CSS sınıfları
+s = re.sub(r'\.prex-(?:word|e)[^{}]*\{[^}]*\}', '', s)
+
+# 9b) Referanslar: Onur referansları Prex ile aynı -> 16 logoluk ızgara (ref/rNN.webp + list.txt "url|alt")
+REFD = HERE / "ref"
+REFS = sorted(REFD.glob("r*.webp"))
+ALTS = [l.split("|")[1] for l in (REFD / "list.txt").read_text(encoding="utf8").splitlines()]
+grid = '<div class="reflogos rev">' + "".join(f'<img loading="lazy" decoding="async" alt="{ALTS[i]}" src="ref/{f.name}">' for i, f in enumerate(REFS)) + "</div>"
+s, nref = re.subn(r'<img alt="[^"]*" class="ref-img rev" src="data:[^"]*"[^>]*>', grid, s)
+assert nref == 1, "referans görseli bulunamadı"
+
 # 10) Katalog bağlantıları: menü, Hakkımızda, program CTA'sı, iletişim
 rep('<li><a href="#turlar">Turlar</a></li>', f'<li><a href="#turlar">Turlar</a></li>\n<li><a href="{CAT}" target="_blank" rel="noopener">Katalog</a></li>')
 rep('<div class="obx rev d2">', f'<div class="obx rev d2">', 1)
@@ -186,7 +197,7 @@ for i, (ext, b64) in enumerate(raw_b64):
             tmp.unlink()
 def to_name(m): return "img/" + h2name[hashlib.md5(m.group(2).encode()).hexdigest()]
 pub = re.sub(r'data:image/([a-z+]+);base64,([A-Za-z0-9+/=]+)', to_name, s)
-names = sorted(set(h2name.values()))
+names = sorted({n for n in set(h2name.values()) if f'img/{n}' in pub})
 first_img = names[0]
 def lazy(m):
     if m.group(2) in ("00.svg", "01.svg", "02.svg") or m.group(2).endswith(".svg"): return m.group(0)
@@ -197,6 +208,10 @@ if IMG.exists(): shutil.rmtree(IMG)
 IMG.mkdir(parents=True)
 for nme in names: shutil.copy(WEBP / nme, IMG / nme)
 PUBLIC.parent.mkdir(parents=True, exist_ok=True)
+RD = PUBLIC.parent / "ref"
+if RD.exists(): shutil.rmtree(RD)
+RD.mkdir()
+for f in REFS: shutil.copy(f, RD / f.name)
 PUBLIC.write_text(pub, encoding="utf8")
 
 # tek dosyalık çevrimdışı sürüm (WhatsApp/e-posta ile göndermek için)
@@ -205,5 +220,6 @@ def inline(m):
     mime = "image/svg+xml" if nme.endswith(".svg") else "image/webp"
     return f"data:{mime};base64," + base64.b64encode((WEBP / nme).read_bytes()).decode()
 single = re.sub(r'data:image/([a-z+]+);base64,([A-Za-z0-9+/=]+)', inline, s)
+single = re.sub(r'src="ref/(r\d+\.webp)"', lambda m: 'src="data:image/webp;base64,' + base64.b64encode((REFD / m.group(1)).read_bytes()).decode() + '"', single)
 OUT.write_text(single, encoding="utf8")
 print("görsel:", len(names), "dosya,", sum((IMG / n).stat().st_size for n in names) // 1024, "KB | index.html:", PUBLIC.stat().st_size // 1024, "KB | tek dosya:", round(OUT.stat().st_size / 1024), "KB")
