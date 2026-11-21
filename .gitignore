@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+brosur/ONURTOUR-BROSUR-V3.html
+brosur/orijinal/
+# Pages derlemesinde build_site.sh ile üretilir:
+/public/index.html
+/public/style.css
+/public/app.js
+/public/_headers
+/public/data/
+/public/hakkimizda/

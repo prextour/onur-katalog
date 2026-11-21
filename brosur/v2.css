@@ -1,0 +1,48 @@
+/* ===== Onur Tour broşür V2 düzeltmeleri ===== */
+html,body{overflow-x:hidden;overflow-x:clip}
+.hero,.hero *{max-width:100%}
+.orb{max-width:100vw}
+html:not(.js) .rev,html:not(.js) .rl,html:not(.js) .rr{opacity:1!important;transform:none!important}
+@media print,(prefers-reduced-motion:reduce){.rev,.rl,.rr{opacity:1!important;transform:none!important;transition:none!important}}
+/* Okunabilirlik: çok küçük yazılar */
+.sl,.kb,.tak-lbl,.ill{font-size:10px}
+.nm a,.nc{font-size:10.5px}
+.badge,.eco-b,.bal-b,.btag,.blc{font-size:10px}
+.etk,.kc,.tak-dest,.tak-cta,.yv,.bla{font-size:10.5px}
+.hey,.cta-sub,.btn-t,.btn-s,.btn-k{font-size:10.5px}
+.hon span{font-size:10.5px;color:rgba(255,255,255,.78)}
+.cta-sub{color:rgba(255,255,255,.7)}
+.ft,.fr{font-size:10.5px;color:rgba(255,255,255,.62)}
+.obx span{color:rgba(255,255,255,.72)}
+.cm{opacity:1;color:rgba(255,255,255,.75)}
+/* Destinasyon kartları bağlantı */
+.bk{cursor:pointer}
+.bk-link{position:absolute;inset:0;z-index:5}
+.bk-link:focus-visible{outline:2px solid var(--g2);outline-offset:-4px}
+/* Katalog düğmeleri */
+.btn-k{display:inline-flex;align-items:center;padding:14px 28px;background:var(--a);color:#fff;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:.3s}
+.btn-k:hover{background:var(--a2)}
+.btn-kat{display:inline-block;margin:14px 0 0 14px;padding:15px 26px;border:1px solid var(--a);color:var(--a);font-size:10.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:.3s}
+.btn-kat:hover{background:var(--a);color:#fff}
+.btn-ab{display:inline-block;margin-top:22px;padding:14px 26px;background:var(--t);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:.3s}
+.btn-ab:hover{background:var(--t2)}
+@media(max-width:700px){.btn-kat{margin:12px 0 0}}
+a:focus-visible,button:focus-visible{outline:2px solid var(--a2);outline-offset:3px}
+/* Sabit fiyat yok */
+.kf{font-size:clamp(17px,1.5vw,21px);line-height:1.3}
+.kf small{display:block;margin-top:2px}
+@media(max-width:1360px){nav .nm{gap:18px}nav .nm a{letter-spacing:1.8px}}
+@media(max-width:1180px){nav .nm{gap:12px}nav .nm a{letter-spacing:1px;font-size:10px}nav .nc{padding:10px 14px;letter-spacing:1.5px}}
+@media(max-width:1020px){nav .nm{gap:9px}nav .nm a{letter-spacing:.5px}}
+/* Tıklanabilir kartlar */
+.cl li,.tadk,.tk{position:relative}
+.li-link,.card-link{position:absolute;inset:0;z-index:4}
+.li-link:focus-visible,.card-link:focus-visible{outline:2px solid var(--a2);outline-offset:-3px}
+.tadk,.tk{cursor:pointer}
+[class$="-bg"]::before,[class$="-bg"]::after,.orb{pointer-events:none}
+.kk{position:relative;z-index:2}
+.ref-img{max-width:100%;height:auto}
+/* Koyu zeminde okunmayan mavi metinler */
+.kf{color:#fff}
+.kf small{color:rgba(255,255,255,.72);font-size:12px}
+.etk.l{color:#a9c1f2}
