@@ -23,7 +23,7 @@ UZAKDOGU = YD + "uzakdogu-asya-turlari"
 JAPAN = UZAKDOGU + "/japonya-turlari"
 ITALY = YD + "avrupa/italya-turlari"
 GREECE = YD + "balkanlar/yunanistan-turlari"
-WA = "https://wa.me/905366236687"
+WA = "https://wa.me/905306796687"
 SHOW_REVIEWS = False   # müşteri yorumları gerçek/doğrulanmış değilse kapalı kalır
 SHOW_BLOG = False      # onurtour sitesinde yayınlanmış blog yazısı yokken kapalı kalır
 
@@ -47,9 +47,13 @@ def rep(a, b, n=1):
     s = s.replace(a, b)
 
 
+s = s.replace('905366236687', '905306796687')   # güncel WhatsApp (kullanıcı 21.11.2026)
+
 # 1) WhatsApp mesajları: düzgün kodlama
 rep("Merhaba%2C%20Onur%20Tour%20hakkında%20bilgi%20almak%20istiyorum.", urllib.parse.quote("Merhaba, Onur Tour hakkında bilgi almak istiyorum."), 5)
 rep("Hac%20ve%20Umre%20hakkında%20bilgi%20almak%20istiyorum.", urllib.parse.quote("Hac ve Umre hakkında bilgi almak istiyorum."))
+
+s = s.replace('0 536 623 66 87', '0 530 679 66 87')
 
 # 2) Marka metni (Prex'ten kalan "PRΞX ELITE" rozeti ve bozuk ifadeler)
 rep('<span aria-label="ONUR" class="prex-word">PR<span aria-hidden="true" class="prex-e"></span>X</span> ELITE', "ONUR ELITE")

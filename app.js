@@ -2,7 +2,7 @@
 (() => {
 const CFG = {
   site: 'https://onurtour.acentigo.com/turlar',   // site onurtour.com'a taşınınca: 'https://www.onurtour.com/turlar'
-  wa: '905366236687',
+  wa: '905306796687',
   agents: 'data/agents.json',          // {"KOD": "Acente Adı"} — şimdilik boş/örnek; ileride API'ye bağlanır
   pageSize: 24,
   analytics: '',          // GTM kapsayıcısı (içinde GA4 G-EJJNPCXTCY etiketi var); boşsa hiçbir şey yüklenmez. GA4 kimliği doğrudan da yazılabilir ama GTM ile birlikte kullanılmamalı (çift sayım)
