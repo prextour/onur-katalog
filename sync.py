@@ -101,6 +101,18 @@ def fetch_rates(tours=()):
     return rates
 
 
+def sitemap(waits=(30, 60, 120, 240, 300)):
+    """Site haritasını al; site geçici olarak yanıt vermezse ~12 dk boyunca yeniden dene."""
+    for w in (*waits, None):
+        sm = get(BASE + "/sitemap.xml")
+        if sm and "<loc>" in sm:
+            return sm
+        if w is None:
+            sys.exit("HATA: site haritası alınamadı; önceki katalog verisi korunuyor.")
+        print(f"site haritası alınamadı, {w} sn sonra yeniden denenecek", file=sys.stderr)
+        time.sleep(w)
+
+
 def main():
     """Varsayılan: tüm tur sayfaları her gün yenilenir (fiyatlar güncel kalsın); --inc ile artımlı."""
     full = "--inc" not in sys.argv   # fiyat değişince lastmod değişmeyebiliyor: varsayılan HER ZAMAN tam yenileme
@@ -109,7 +121,7 @@ def main():
         old = {t["slug"]: t for t in json.loads(OUT.read_text())["tours"]}
     if SKIP.exists():
         skip = json.loads(SKIP.read_text())          # tur olmayan sayfalar: {slug: lastmod}
-    sm = get(BASE + "/sitemap.xml")
+    sm = sitemap()
     ents = [(u, lm) for u, lm in re.findall(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]*)</lastmod>", sm) if u.rstrip("/") != BASE]
     slug_of = lambda u: u.rsplit("/", 1)[-1]
     # skip yalnız TUR OLMAYAN sayfalar içindir; bilinen bir tur geçici bir hatayla skip'e düşse bile her zaman yeniden denenir
