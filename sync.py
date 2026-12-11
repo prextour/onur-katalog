@@ -24,6 +24,44 @@ def get(url, tries=3):
     return None
 
 
+def parse_dates(h):
+    m = re.search(r"dates:\s*(\[\{.*?\}\]),\s*//", h, re.S)
+    if not m:
+        return []
+    try:
+        return [{"start": d["start_date"], "end": d.get("trip_end_date") or d["end_date"], "code": d.get("date_code")}
+                for d in json.loads(m.group(1))]
+    except Exception:
+        return []
+
+
+def parse_fuar(url, h):
+    """"Fuar paketi" şablonu: Product JSON-LD yok; fiyat/tarih sayfa betiğinde. "Benzer fuarlar" kartlarındaki data-price başka turlarındır, okunmaz."""
+    t = re.search(r"<h1>(.*?)</h1>", h, re.S)
+    og = re.search(r'<meta property="og:title" content="([^"]*)', h)
+    title = html.unescape(og.group(1)).replace(" | Onur Tour", "") if og else (html.unescape(t.group(1).strip()) if t else "")
+    pm = re.search(r"baseAdult:\s*parseFloat\('([\d.]+)'\)", h)
+    seed = re.search(r'data-bf-seed-unit="([\d.]+)"', h)
+    price = (float(pm.group(1)) if pm else 0.0) or (float(seed.group(1)) if seed else 0.0)
+    sm_ = re.search(r"currency:\s*'([^']*)'", h)
+    cur = {"€": "EUR", "$": "USD", "£": "GBP", "₺": "TRY"}.get(sm_.group(1) if sm_ else "", "EUR")
+    lead = re.search(r'<p class="ofd-lead">(.*?)</p>', h, re.S)
+    meta = re.search(r'class="ofd-meta">(.*?)</div>', h, re.S)
+    spans = [html.unescape(x.strip()) for x in re.findall(r"<span>(.*?)</span>", meta.group(1), re.S)] if meta else []
+    dur = next((re.search(r"(\d+) gece / (\d+) gün", x) for x in spans if "gece" in x), None)
+    img = re.search(r"--ofd-hero-image:url\('([^']+)'\)", h)
+    return {
+        "slug": url.rsplit("/", 1)[-1], "title": title,
+        "desc": html.unescape(lead.group(1).strip()) if lead else "",
+        "image": html.unescape(img.group(1)) if img else "",
+        "destination": spans[0] if spans else "",
+        "price": round(price, 2), "cur": cur, "base": price,
+        "dates": parse_dates(h),
+        "duration": f"{dur.group(2)} Gün / {dur.group(1)} Gece" if dur else "",
+        "departure": "", "option": "", "code": "", "places": [], "metaTitle": title, "fuar": True,
+    }
+
+
 def parse(url):
     h = get(url)
     if not h:
@@ -37,18 +75,11 @@ def parse(url):
         if j.get("@type") == "Product":
             ld = j
     if not ld:
+        if "onur-fuar-detail" in h:
+            return parse_fuar(url, h)
         return False           # tur sayfası değil
     pm = re.search(r"baseAdult:\s*parseFloat\('([\d.]+)'\)", h)
-    dm = re.search(r"dates:\s*(\[\{.*?\}\]),\s*//", h, re.S)
-    dates = []
-    if dm:
-        try:
-            dates = [
-                {"start": d["start_date"], "end": d.get("trip_end_date") or d["end_date"], "code": d.get("date_code")}
-                for d in json.loads(dm.group(1))
-            ]
-        except Exception:
-            pass
+    dates = parse_dates(h)
     facts = {k.strip(): html.unescape(v.strip()) for k, v in re.findall(
         r'class="td-fact-label">([^<]+)</span>\s*<span class="td-fact-value">([^<]+)', h)}
     og = re.search(r'<meta property="og:title" content="([^"]*)', h)
@@ -143,8 +174,17 @@ def main():
     res = [res2.get(u, r) if (u in res2 and res2[u]) else r for u, r in zip(todo, res)]
     res2 = {}
     fresh, new_skip = {}, dict(skip)
+    gone = set()                                       # fuar sayfası fiyatsız ("Talep et"): katalogdan düşer
     for u, r in zip(todo, res):
         r = res2.get(u) if r is None else r
+        if r and r.get("fuar"):
+            o = old.get(slug_of(u), {})                # yeni şablonda olmayan alanlar eski kayıttan korunur
+            for k in ("departure", "code", "places", "option", "image"):
+                r[k] = r[k] or o.get(k, r[k])
+            if o.get("destination") and r["destination"] == "Yurt Dışı Turlar":
+                r["destination"] = o["destination"]
+            if r["price"] <= 0:
+                gone.add(slug_of(u))
         if r and r["price"] > 0:
             r["lastmod"] = lm_of[u]; fresh[slug_of(u)] = r
     new_skip.update({slug_of(u): lm_of[u] for u, r in zip(todo, res) if r is False and slug_of(u) not in old})
@@ -152,14 +192,16 @@ def main():
         if s in old: del new_skip[s]                  # eski sürümün hatalı skip kayıtlarını temizle
     tours = []
     for u, lm in ents:
+        if slug_of(u) in gone:
+            continue
         r = fresh.get(slug_of(u)) or old.get(slug_of(u))   # hata olursa eski kayıt korunur
         if r and r["price"] > 0:
             tours.append(r)
-    stale = [slug_of(u) for u in todo if slug_of(u) in old and slug_of(u) not in fresh]
+    stale = [slug_of(u) for u in todo if slug_of(u) in old and slug_of(u) not in fresh and slug_of(u) not in gone]
     print(f"yenilenemeyen (eski fiyatla kalan) tur: {len(stale)}", file=sys.stderr)
     if full and len(stale) > 0.03 * max(len(tours), 1):
         sys.exit(f"{len(stale)} tur yenilenemedi (eski fiyat kalacaktı); önceki veri korunuyor, workflow başarısız sayılsın.")
-    if old and len(tours) < 0.7 * len(old):
+    if old and len(tours) < 0.7 * (len(old) - len(gone)):
         sys.exit("Çok az tur okundu, önceki veri korunuyor.")
     SKIP.write_text(json.dumps(new_skip))
     rates = fetch_rates(tours)
