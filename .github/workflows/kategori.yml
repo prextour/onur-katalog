@@ -1,0 +1,27 @@
+name: Katalog kategorilerini güncelle
+on:
+  schedule:
+    - cron: "41 22 * * *"   # her gece 01:41 (TR)
+  workflow_dispatch:
+concurrency:
+  group: katalog-kategori
+permissions:
+  contents: write
+jobs:
+  kategori:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 sync.py --cats
+      - name: Değişiklik varsa commit et
+        run: |
+          git config user.name "katalog-bot"
+          git config user.email "katalog-bot@users.noreply.github.com"
+          git pull --rebase
+          python3 build.py
+          git add data/cats.json data/tours.json
+          git diff --cached --quiet || (git commit -m "Kategori güncellemesi $(date -u +%F)" && git pull --rebase && git push)

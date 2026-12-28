@@ -266,16 +266,20 @@ def main():
         rates = json.loads(OUT.read_text()).get("rates", {})   # kur alınamazsa eski kurlar korunur
     OUT.write_text(json.dumps({"generated": time.strftime("%Y-%m-%dT%H:%M:%S"), "rates": rates, "tours": tours}, ensure_ascii=False))
     print(f"{len(tours)} tur yazıldı", file=sys.stderr)
-    try:
-        cats, bad = fetch_cats(sm)
-        prev = json.loads(CATS_OUT.read_text()) if CATS_OUT.exists() else {}
-        if cats and bad <= 0.1 * len(cats) and len(cats) >= 0.8 * len(prev):
-            CATS_OUT.write_text(json.dumps(cats, ensure_ascii=False, separators=(",", ":")))
-        else:
-            print("kategori okuması eksik, önceki cats.json korunuyor", file=sys.stderr)
-    except Exception as ex:
-        print("kategori okuması başarısız:", ex, file=sys.stderr)
+
+
+def update_cats():
+    """Kategori üyeliği (data/cats.json). Binlerce sayfa okur; 4 saatlik tur güncellemesinden AYRI, günde bir çalışır."""
+    cats, bad = fetch_cats(sitemap())
+    prev = json.loads(CATS_OUT.read_text()) if CATS_OUT.exists() else {}
+    if cats and bad <= 0.1 * len(cats) and len(cats) >= 0.8 * len(prev):
+        CATS_OUT.write_text(json.dumps(cats, ensure_ascii=False, separators=(",", ":")))
+    else:
+        sys.exit("kategori okuması eksik, önceki cats.json korunuyor")
 
 
 if __name__ == "__main__":
-    main()
+    if "--cats" in sys.argv:
+        update_cats()
+    else:
+        main()
