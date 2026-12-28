@@ -1,7 +1,7 @@
 /* Onur Tour Katalog — veri: data/tours.json (sync.py + build.py her gece üretir) */
 (() => {
 const CFG = {
-  site: 'https://onurtour.acentigo.com/turlar',   // site onurtour.com'a taşınınca: 'https://www.onurtour.com/turlar'
+  site: 'https://www.onurtour.com',
   wa: '905306796687',
   agents: 'data/agents.json',          // {"KOD": "Acente Adı"} — şimdilik boş/örnek; ileride API'ye bağlanır
   pageSize: 24,

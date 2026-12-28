@@ -5,7 +5,7 @@ from datetime import date
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-BASE = "https://onurtour.acentigo.com"   # site onurtour.com'a taşınınca: https://www.onurtour.com
+BASE = "https://www.onurtour.com"
 OUT = Path(__file__).parent / "data" / "raw.json"
 SKIP = Path(__file__).parent / "data" / "skip.json"
 UA = {"User-Agent": "Mozilla/5.0 (OnurKatalogSync)", "Accept-Encoding": "gzip"}
