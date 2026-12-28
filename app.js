@@ -21,7 +21,7 @@ const pd = (s) => { const [y, m, d] = s.split('-').map(Number); return { y, m, d
 const fdate = (s, long) => { const { y, m, d } = pd(s); return `${d} ${long ? MON[m - 1] : MON_S[m - 1]}${long ? ' ' + y : ''}`; };
 const fmoney = (n) => n.toLocaleString('tr-TR', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 // Fiyat sitedeki liste kartıyla AYNI değerdir ve turun kendi para biriminde gösterilir (EUR/USD...); pv() yalnız sıralama/filtre için EUR karşılığıdır.
-const SYM = { EUR: '€', USD: '$', GBP: '£', TRY: '₺' };
+const SYM = { EUR: '€', USD: '$', GBP: '£', TRY: 'TL' };
 const sym = (t) => SYM[t.cur || 'EUR'] || (t.cur || '€');
 const pv = (t) => t.pe ?? t.price;
 const money = (t) => fmoney(t.price) + ' ' + sym(t);

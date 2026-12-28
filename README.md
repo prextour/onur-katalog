@@ -2,7 +2,7 @@
 
 Statik sayfa: `index.html` + `style.css` + `app.js`, veri `data/tours.json`. Prex kataloğunun Onur kopyasıdır (kaynak: `Photo_Manager/katalog`); Prex'te sonradan eklenen kurallar bu klasöre de taşınır.
 
-## Güncelleme (her gece, GitHub Actions 04:00 TR)
+## Güncelleme (GitHub Actions, 4 saatte bir)
 ```
 SSL_CERT_FILE=/etc/ssl/cert.pem python3 sync.py && python3 build.py   # yerelde (macOS Python sertifika sorunu için)
 ```

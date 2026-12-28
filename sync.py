@@ -144,6 +144,63 @@ def sitemap(waits=(30, 60, 120, 240, 300)):
         time.sleep(w)
 
 
+CAT_RE = re.compile(r"^/turlar/(.+)$")
+CATS_OUT = Path(__file__).parent / "data" / "cats.json"
+
+
+def list_slugs(h):
+    """Kategori sayfasının JSON-LD ItemList'indeki tur slug'ları."""
+    out = []
+    for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S):
+        try:
+            j = json.loads(m)
+        except Exception:
+            continue
+        for node in (j if isinstance(j, list) else [j]):
+            if not isinstance(node, dict) or node.get("@type") == "BreadcrumbList":
+                continue
+            items = list(node.get("itemListElement") or [])
+            for g in (node.get("@graph") or []):
+                if isinstance(g, dict) and g.get("@type") != "BreadcrumbList":
+                    items += g.get("itemListElement") or []
+            for e in items:
+                if not isinstance(e, dict):
+                    continue
+                u = e.get("url") or ((e.get("item") or {}).get("url") if isinstance(e.get("item"), dict) else None)
+                if u:
+                    out.append(u.rstrip("/").rsplit("/", 1)[-1])
+    return out
+
+
+def fetch_cats(sm):
+    """{kategori_slug: [tur_slug, ...]}: sitedeki kategori sayfalarının tüm sayfaları (katalog kategori alanı ve site araçları için)."""
+    paths = sorted({m.group(0) for u in re.findall(r"<loc>([^<]+)</loc>", sm) for m in [CAT_RE.match(u.replace(BASE, ""))] if m})
+
+    def one(p):
+        h = get(BASE + p)
+        if h is None:
+            return None
+        last = max([int(n) for n in re.findall(r"[?&](?:amp;)?page=(\d+)", h)] or [1])
+        seen = dict.fromkeys(list_slugs(h))
+        for page in range(2, min(last, 200) + 1):
+            h = get(BASE + p + f"?page={page}")
+            if h is None:
+                return None
+            seen.update(dict.fromkeys(list_slugs(h)))
+        return list(seen)
+
+    with ThreadPoolExecutor(4) as ex:
+        res = list(ex.map(one, paths))
+    out = {}
+    for p, r in zip(paths, res):
+        if r:
+            k = p.rsplit("/", 1)[-1]
+            out[k] = list(dict.fromkeys(out.get(k, []) + r))
+    bad = sum(1 for r in res if r is None)
+    print(f"kategori: {len(out)} okundu, {bad} hata", file=sys.stderr)
+    return out, bad
+
+
 def main():
     """Varsayılan: tüm tur sayfaları her gün yenilenir (fiyatlar güncel kalsın); --inc ile artımlı."""
     full = "--inc" not in sys.argv   # fiyat değişince lastmod değişmeyebiliyor: varsayılan HER ZAMAN tam yenileme
@@ -209,6 +266,15 @@ def main():
         rates = json.loads(OUT.read_text()).get("rates", {})   # kur alınamazsa eski kurlar korunur
     OUT.write_text(json.dumps({"generated": time.strftime("%Y-%m-%dT%H:%M:%S"), "rates": rates, "tours": tours}, ensure_ascii=False))
     print(f"{len(tours)} tur yazıldı", file=sys.stderr)
+    try:
+        cats, bad = fetch_cats(sm)
+        prev = json.loads(CATS_OUT.read_text()) if CATS_OUT.exists() else {}
+        if cats and bad <= 0.1 * len(cats) and len(cats) >= 0.8 * len(prev):
+            CATS_OUT.write_text(json.dumps(cats, ensure_ascii=False, separators=(",", ":")))
+        else:
+            print("kategori okuması eksik, önceki cats.json korunuyor", file=sys.stderr)
+    except Exception as ex:
+        print("kategori okuması başarısız:", ex, file=sys.stderr)
 
 
 if __name__ == "__main__":
