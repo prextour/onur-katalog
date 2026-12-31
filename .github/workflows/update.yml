@@ -1,7 +1,7 @@
 name: Katalog verisini güncelle
 on:
   schedule:
-    - cron: "17 */4 * * *"   # 4 saatte bir (PREX ile aynı sıklık)
+    - cron: "17 3 * * *"   # günde 1 (TR 06:17). 31.12.2026: sık tarama kaldırıldı (K+ istek engeli, kullanıcı kararı)
   workflow_dispatch:
 concurrency:
   group: katalog-veri
