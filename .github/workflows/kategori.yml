@@ -21,7 +21,17 @@ jobs:
         run: |
           git config user.name "katalog-bot"
           git config user.email "katalog-bot@users.noreply.github.com"
-          git pull --rebase
-          python3 build.py
-          git add data/cats.json data/tours.json
-          git diff --cached --quiet || (git commit -m "Kategori güncellemesi $(date -u +%F)" && git pull --rebase && git push)
+          # 31.12.2026: kategori okuması 75 dk sürüyor, bu arada veri işi depoya yazıyor. Kaydedilmemiş cats.json ile "git pull --rebase"
+          # hata veriyordu. Artık her denemede deponun son hali alınır, yeni cats.json üstüne konur, tours.json ondan üretilir.
+          cp data/cats.json "$RUNNER_TEMP/cats.json"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main || { sleep 10; continue; }
+            cp "$RUNNER_TEMP/cats.json" data/cats.json
+            python3 build.py || exit 1
+            git add data/cats.json data/tours.json
+            if git diff --cached --quiet; then echo "değişiklik yok"; exit 0; fi
+            git commit -q -m "Kategori güncellemesi $(date -u +%F)"
+            if git push -q origin HEAD:main; then echo "kaydedildi ($i. deneme)"; exit 0; fi
+            sleep 10
+          done
+          echo "5 denemede kaydedilemedi"; exit 1
